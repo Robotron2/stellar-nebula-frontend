@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { Transaction } from '@stellar/stellar-sdk'
 import { useFeeEstimation } from '@/hooks/useFeeEstimation'
 import { isPricyTransaction } from '@/utils/fee-calculator'
+import { parseTransactionOperations, formatXdrPreview } from '@/utils/transaction-parser'
 import styles from './TransactionPreview.module.css'
 
 export interface TransactionPreviewProps {
@@ -19,6 +20,7 @@ export function TransactionPreview({
   isSubmitting = false,
   networkRate,
 }: TransactionPreviewProps) {
+  const [showXdr, setShowXdr] = useState(false)
   const { estimate, isLoading, error, clearError } = useFeeEstimation(transaction, {
     networkRate,
     autoEstimate: true,
@@ -28,6 +30,20 @@ export function TransactionPreview({
     () => (transaction ? isPricyTransaction(transaction) : false),
     [transaction]
   )
+
+  const parsedOperations = useMemo(
+    () => (transaction ? parseTransactionOperations(transaction) : []),
+    [transaction]
+  )
+
+  const xdrString = useMemo(() => {
+    if (!transaction) return ''
+    try {
+      return transaction.toXDR()
+    } catch {
+      return ''
+    }
+  }, [transaction])
 
   if (!transaction) {
     return null
@@ -41,6 +57,29 @@ export function TransactionPreview({
       </div>
 
       <div className={styles.content}>
+        <div className={styles.section}>
+          <h3>What you are signing</h3>
+          {parsedOperations.length === 0 ? (
+            <p className={styles.detailRow}>No operations detected</p>
+          ) : (
+            <ul className={styles.detailRow} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+              {parsedOperations.map((op, index) => (
+                <li key={`${op.type}-${index}`} style={{ marginBottom: 8 }}>
+                  <div className={styles.detailRow}>
+                    <span className={styles.label}>{op.title}</span>
+                    <span className={styles.value}>{op.amount ? `${op.amount} ${op.asset ?? ''}`.trim() : op.type}</span>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <span className={styles.label} style={{ opacity: 0.85 }}>
+                      {op.description}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
         <div className={styles.section}>
           <h3>Transaction Details</h3>
           <div className={styles.detailRow}>
@@ -56,6 +95,27 @@ export function TransactionPreview({
             <span className={styles.value}>{transaction.sequence}</span>
           </div>
         </div>
+
+        {xdrString && (
+          <div className={styles.section}>
+            <button
+              type="button"
+              className={styles.retryBtn}
+              onClick={() => setShowXdr((v) => !v)}
+              aria-expanded={showXdr}
+            >
+              {showXdr ? 'Hide XDR' : 'Advanced: Show XDR'}
+            </button>
+            {showXdr && (
+              <p
+                className={styles.value}
+                style={{ wordBreak: 'break-all', textAlign: 'left', marginTop: 8 }}
+              >
+                {formatXdrPreview(xdrString, 2000)}
+              </p>
+            )}
+          </div>
+        )}
 
         {isLoading ? (
           <div className={styles.section}>

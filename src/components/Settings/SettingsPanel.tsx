@@ -116,6 +116,15 @@ function SettingsPanel({ onClose }: SettingsPanelProps) {
     analytics.setOptOut(!enabled)
   }
 
+  const handleNetworkChange = (next: StellarNetwork) => {
+    if (next === network) return
+    const confirmed = window.confirm(
+      'Switching Stellar network clears cached balances and may lose unsaved state. Continue?'
+    )
+    if (!confirmed) return
+    setNetwork(next)
+  }
+
   const handleExportSave = () => {
     downloadSave('stellar-nebula-save.json')
     setDataMessage('Save exported.')
@@ -231,18 +240,20 @@ function SettingsPanel({ onClose }: SettingsPanelProps) {
           />
         </section>
 
-        <section className="settings-section" aria-labelledby="network-heading">
-          <h3 id="network-heading" className="settings-section-title">
-            Network
-          </h3>
-          <Select
-            id="network-select"
-            label="Stellar network"
-            value={network}
-            options={NETWORK_OPTIONS}
-            onChange={setNetwork}
-          />
-        </section>
+        {import.meta.env.DEV && (
+          <section className="settings-section" aria-labelledby="network-heading">
+            <h3 id="network-heading" className="settings-section-title">
+              Network
+            </h3>
+            <Select
+              id="network-select"
+              label="Stellar network"
+              value={network}
+              options={NETWORK_OPTIONS}
+              onChange={handleNetworkChange}
+            />
+          </section>
+        )}
 
         <section className="settings-section" aria-labelledby="data-heading">
           <h3 id="data-heading" className="settings-section-title">
