@@ -116,12 +116,14 @@ export function CameraControls({
     canvas.addEventListener('blur', handleBlur)
     canvas.addEventListener('keydown', handleKeyDown)
     canvas.addEventListener('keyup', handleKeyUp)
+    // Snapshot the ref: the cleanup must dispose the controls this effect run saw.
+    const controls = controlsRef.current
     return () => {
       canvas.removeEventListener('focus', handleFocus)
       canvas.removeEventListener('blur', handleBlur)
       canvas.removeEventListener('keydown', handleKeyDown)
       canvas.removeEventListener('keyup', handleKeyUp)
-      controlsRef.current?.dispose?.()
+      controls?.dispose?.()
     }
   }, [gl, handleKeyDown, handleKeyUp])
 

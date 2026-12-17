@@ -1,4 +1,5 @@
 import type { PublicKey, XDR, StellarNetwork } from '@/types'
+import { FREIGHTER_INJECTION_POLL_MS, FREIGHTER_INJECTION_TIMEOUT_MS } from '@/constants/timing'
 
 interface FreighterClient {
   isConnected: () => boolean | Promise<boolean>
@@ -35,7 +36,7 @@ async function checkFreighterAvailable(): Promise<boolean> {
  */
 export async function isFreighterInstalled(waitForInjection: boolean = false): Promise<boolean> {
   if (waitForInjection) {
-    return detectFreighterWithRetry(3000, 100)
+    return detectFreighterWithRetry(FREIGHTER_INJECTION_TIMEOUT_MS, FREIGHTER_INJECTION_POLL_MS)
   }
   return checkFreighterAvailable()
 }

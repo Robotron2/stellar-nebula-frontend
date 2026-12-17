@@ -12,6 +12,7 @@
     "prebuild": "npm run images:optimize",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "lint:hooks": "node scripts/check-hooks-deps.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run --project !storybook",

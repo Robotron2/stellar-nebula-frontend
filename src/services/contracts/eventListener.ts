@@ -5,6 +5,7 @@ import {
   EVENT_STREAM_RECONNECT_BASE_DELAY_MS,
   EVENT_STREAM_RECONNECT_MAX_DELAY_MS,
 } from '@/constants/app'
+import { EVENT_POLL_INTERVAL_MS } from '@/constants/timing'
 
 export type ContractEventType = 'ScanCompleted' | 'ShipUpgraded' | 'ResourceMinted' | 'Unknown'
 
@@ -246,7 +247,7 @@ export function startContractEventListener(options: ContractEventListenerOptions
 
   pollingHandle = setInterval(() => {
     void fetchEvents()
-  }, 8_000)
+  }, EVENT_POLL_INTERVAL_MS)
 
   void openStream()
   void fetchEvents()

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
+import { MS_PER_SECOND } from '@/constants/timing'
 
 export interface FrameInfo {
   timestamp: number
@@ -64,7 +65,7 @@ export function useAnimationFrame(
   const rafIdRef = useRef<number | null>(null)
   const lastTimeRef = useRef<number | null>(null)
   const frameCountRef = useRef<number>(0)
-  const minFrameInterval = fpsLimit && fpsLimit > 0 ? 1000 / fpsLimit : 0
+  const minFrameInterval = fpsLimit && fpsLimit > 0 ? MS_PER_SECOND / fpsLimit : 0
 
   const loop = useCallback(
     function frame(timestamp: number) {

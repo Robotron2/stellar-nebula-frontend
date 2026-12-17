@@ -2,6 +2,7 @@ import type { Horizon } from '@stellar/stellar-sdk'
 import { createScopedLogger } from '@/services/logging'
 import { getErrorMessage } from '@utils/error-messages'
 import { nextCursorFromPage } from '@utils/horizon-utils'
+import { TRANSACTION_CACHE_TTL_MS } from '@/constants/timing'
 
 const log = createScopedLogger('TransactionCache')
 
@@ -17,7 +18,7 @@ export interface TransactionCacheState {
   error: string | null
 }
 
-const CACHE_TTL = 5 * 60 * 1000 // 5 minutes
+const CACHE_TTL = TRANSACTION_CACHE_TTL_MS
 const DEFAULT_LIMIT = 50
 
 export class TransactionCacheService {

@@ -4,6 +4,7 @@ import { SUPPORTED_ASSETS } from './types'
 import { OrderBook } from './OrderBook'
 import { TradeForm } from './TradeForm'
 import { TradeHistory } from './TradeHistory'
+import { DEX_MARKET_REFRESH_MS } from '@/constants/timing'
 
 // Mock data generators
 const generateMockOrders = (type: 'buy' | 'sell', basePrice: number): Order[] => {
@@ -85,7 +86,7 @@ export const DEXInterface: React.FC = () => {
     const interval = setInterval(() => {
       // Slightly adjust price and add new trades to simulate active market
       setCurrentPrice((prev) => prev * (1 + (Math.random() * 0.002 - 0.001)))
-    }, 10000)
+    }, DEX_MARKET_REFRESH_MS)
 
     return () => clearInterval(interval)
   }, [baseAsset, quoteAsset])

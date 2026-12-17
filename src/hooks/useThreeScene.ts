@@ -15,6 +15,7 @@ import {
   disposeHierarchy,
   disposeWebGLRenderer,
 } from '@/utils/three-cleanup'
+import { CAMERA_DEFAULT_FOV, CAMERA_FAR, CAMERA_NEAR, MAX_PIXEL_RATIO } from '@/constants/rendering'
 
 export interface UseThreeSceneOptions {
   /** Optional custom camera */
@@ -29,7 +30,7 @@ export interface UseThreeSceneOptions {
 
 export function useThreeScene(options: UseThreeSceneOptions = {}) {
   const [scene] = useState(() => new THREE.Scene())
-  const [camera] = useState(() => options.camera ?? new THREE.PerspectiveCamera(60, 1, 0.1, 1000))
+  const [camera] = useState(() => options.camera ?? new THREE.PerspectiveCamera(CAMERA_DEFAULT_FOV, 1, CAMERA_NEAR, CAMERA_FAR))
   const [renderer, setRenderer] = useState<THREE.WebGLRenderer | null>(null)
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
   const disposablesRef = useRef<Set<{ dispose?: () => void }>>(new Set())
@@ -44,7 +45,7 @@ export function useThreeScene(options: UseThreeSceneOptions = {}) {
         powerPreference: 'high-performance',
       })
       createdRenderer.setSize(container.clientWidth || 300, container.clientHeight || 150)
-      createdRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+      createdRenderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO))
       container.appendChild(createdRenderer.domElement)
       rendererRef.current = createdRenderer
       setRenderer(createdRenderer)
