@@ -5,6 +5,9 @@ import type { PublicKey, StellarNetwork, XDR } from '@/types'
 
 const LEDGER_STELLAR_PATH = "44'/148'/0'"
 
+/** Stellar app v3 is the oldest release this integration supports. */
+const MIN_SUPPORTED_STELLAR_APP_MAJOR = 3
+
 let activeTransport: TransportWebUSB | null = null
 
 function mapLedgerError(error: unknown, fallback: string): Error {
@@ -23,11 +26,32 @@ function mapLedgerError(error: unknown, fallback: string): Error {
     return new Error('No Ledger device selected. Connect and unlock your Ledger, then try again.')
   }
 
+  if (
+    lowerMessage.includes('app version') ||
+    lowerMessage.includes('cla not supported') ||
+    lowerMessage.includes('ins not supported') ||
+    lowerMessage.includes('0x6e00')
+  ) {
+    return new Error(
+      'Ledger Stellar app version is not supported. Open Ledger Live, update the Stellar app to v3 or later (v4+ recommended), then reconnect the device.'
+    )
+  }
+
   if (lowerMessage.includes('unsupported') || lowerMessage.includes('webusb')) {
     return new Error('Ledger WebUSB is not supported in this browser.')
   }
 
   return new Error(message || fallback)
+}
+
+function assertSupportedAppVersion(version: string | null): void {
+  if (!version) return
+  const major = Number.parseInt(version.split('.')[0] ?? '', 10)
+  if (Number.isFinite(major) && major < MIN_SUPPORTED_STELLAR_APP_MAJOR) {
+    throw new Error(
+      `Ledger Stellar app v${version} is not supported. Update the Stellar app to v3 or later (v4+ recommended) via Ledger Live, then reconnect.`
+    )
+  }
 }
 
 async function createLedgerApp(): Promise<Str> {
@@ -37,6 +61,28 @@ async function createLedgerApp(): Promise<Str> {
   } catch (error) {
     throw mapLedgerError(error, 'Failed to connect Ledger device.')
   }
+}
+
+/**
+ * Detect the running Stellar app version so v3 and v4+ devices both work.
+ * Older `@ledgerhq/hw-app-str` builds may not expose `getAppInfo`; treat that
+ * as "unknown" and let the signing call surface any version error instead.
+ */
+export async function getLedgerAppVersion(app: Str): Promise<string | null> {
+  try {
+    const info = await (
+      app as Str & { getAppInfo?: () => Promise<{ version?: string }> }
+    ).getAppInfo?.()
+    return typeof info?.version === 'string' ? info.version : null
+  } catch {
+    return null
+  }
+}
+
+async function assertLedgerAppSupported(app: Str): Promise<string | null> {
+  const version = await getLedgerAppVersion(app)
+  assertSupportedAppVersion(version)
+  return version
 }
 
 export async function isLedgerAvailable(): Promise<boolean> {
@@ -51,6 +97,7 @@ export async function connectLedger(): Promise<PublicKey> {
   const app = await createLedgerApp()
 
   try {
+    await assertLedgerAppSupported(app)
     const { rawPublicKey } = await app.getPublicKey(LEDGER_STELLAR_PATH, true)
     const { StrKey } = await import('@stellar/stellar-sdk')
     return StrKey.encodeEd25519PublicKey(rawPublicKey)
@@ -67,6 +114,7 @@ export async function signTransactionWithLedger(
   const app = await createLedgerApp()
 
   try {
+    await assertLedgerAppSupported(app)
     const { Keypair, TransactionBuilder } = await import('@stellar/stellar-sdk')
     const transaction = TransactionBuilder.fromXDR(xdr, networkPassphrase)
     // stellar-sdk 17 returns a plain Uint8Array; the Ledger app API takes a Buffer.
