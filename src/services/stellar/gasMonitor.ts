@@ -1,5 +1,12 @@
 import { createStellarRpcServer, getActiveStellarConfig } from '@/config/stellar'
 import type { StellarNetworkConfig } from '@/config/stellar'
+import {
+  GAS_FEE_HIGH_STROOPS,
+  GAS_FEE_WATCH_STROOPS,
+  GAS_TREND_DOWN_RATIO,
+  GAS_TREND_UP_RATIO,
+} from '@/constants/stellar'
+import { GAS_MONITOR_POLL_INTERVAL_MS } from '@/constants/timing'
 
 export interface FeeStats {
   /** Fee in stroops for the 10th percentile */
@@ -51,9 +58,9 @@ function readPercentile(record: Record<string, unknown>, key: string, fallback: 
 
 function classifySnapshot(stats: FeeStats, previous?: FeeStats): GasPriceSnapshot {
   const ratio = previous ? stats.p95 / Math.max(1, previous.p95) : 1
-  const trend = ratio >= 1.1 ? 'up' : ratio <= 0.9 ? 'down' : 'stable'
-  const networkCondition = stats.p95 >= 5000 ? 'congested' : stats.p95 >= 1000 ? 'busy' : 'calm'
-  const alertLevel = stats.p95 >= 5000 ? 'high' : stats.p95 >= 1000 ? 'watch' : 'calm'
+  const trend = ratio >= GAS_TREND_UP_RATIO ? 'up' : ratio <= GAS_TREND_DOWN_RATIO ? 'down' : 'stable'
+  const networkCondition = stats.p95 >= GAS_FEE_HIGH_STROOPS ? 'congested' : stats.p95 >= GAS_FEE_WATCH_STROOPS ? 'busy' : 'calm'
+  const alertLevel = stats.p95 >= GAS_FEE_HIGH_STROOPS ? 'high' : stats.p95 >= GAS_FEE_WATCH_STROOPS ? 'watch' : 'calm'
 
   return {
     baseFeeStroops: stats.p50,
@@ -153,7 +160,7 @@ export function createGasMonitor(config: GasMonitorConfig) {
     start() {
       if (intervalId) return
       void poll()
-      intervalId = setInterval(poll, config.pollIntervalMs ?? 30_000)
+      intervalId = setInterval(poll, config.pollIntervalMs ?? GAS_MONITOR_POLL_INTERVAL_MS)
     },
 
     /** Stop periodic fee polling. */

@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { DEFAULT_SCAN_COOLDOWN_MS, useGameStore } from '@/store/gameStore'
+import { MS_PER_SECOND } from '@/constants/timing'
 
 export function useScanCooldown() {
   const scanCooldowns = useGameStore((s) => s.scanCooldowns)
@@ -14,7 +15,7 @@ export function useScanCooldown() {
       const now = Date.now()
       const expiry = new Date(entry.readyAt).getTime()
       const remaining = expiry - now
-      return remaining > 0 ? Math.ceil(remaining / 1000) : 0
+      return remaining > 0 ? Math.ceil(remaining / MS_PER_SECOND) : 0
     },
     [scanCooldowns]
   )

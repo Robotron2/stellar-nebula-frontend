@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { MS_PER_SECOND, SESSION_TIMEOUT_MS, SESSION_WARNING_MS } from '@/constants/timing'
 
 export interface UseSessionTimeoutOptions {
   enabled: boolean
@@ -14,8 +15,8 @@ export interface UseSessionTimeoutResult {
   dismissWarning: () => void
 }
 
-const DEFAULT_TIMEOUT_MS = 15 * 60 * 1000 // 15 minutes
-const DEFAULT_WARNING_MS = 60 * 1000 // 60 seconds
+const DEFAULT_TIMEOUT_MS = SESSION_TIMEOUT_MS
+const DEFAULT_WARNING_MS = SESSION_WARNING_MS
 
 export function useSessionTimeout({
   enabled,
@@ -25,7 +26,7 @@ export function useSessionTimeout({
 }: UseSessionTimeoutOptions): UseSessionTimeoutResult {
   const [isWarningOpenInternal, setIsWarningOpenInternal] = useState(false)
   const [remainingWarningSeconds, setRemainingWarningSeconds] = useState(
-    Math.ceil(warningMs / 1000)
+    Math.ceil(warningMs / MS_PER_SECOND)
   )
 
   const isWarningOpen = enabled && isWarningOpenInternal
@@ -51,7 +52,7 @@ export function useSessionTimeout({
 
   const startCountdown = useCallback(() => {
     setIsWarningOpenInternal(true)
-    let secondsLeft = Math.ceil(warningMs / 1000)
+    let secondsLeft = Math.ceil(warningMs / MS_PER_SECOND)
     setRemainingWarningSeconds(secondsLeft)
 
     countdownIntervalRef.current = setInterval(() => {
@@ -69,7 +70,7 @@ export function useSessionTimeout({
   const resetInactivityTimer = useCallback(() => {
     clearTimers()
     setIsWarningOpenInternal(false)
-    setRemainingWarningSeconds(Math.ceil(warningMs / 1000))
+    setRemainingWarningSeconds(Math.ceil(warningMs / MS_PER_SECOND))
 
     if (!enabled) return
 

@@ -9,6 +9,7 @@
  */
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
+import { PARTICLE_COUNT_HIGH, PARTICLE_COUNT_LOW, PARTICLE_COUNT_MEDIUM } from '@/constants/rendering'
 
 export type PerformanceTier = 'low' | 'medium' | 'high'
 export type QualitySetting = 'low' | 'medium' | 'high'
@@ -27,9 +28,9 @@ export interface DevicePerformanceInfo {
 }
 
 export const PARTICLE_BUDGETS: Record<QualitySetting, number> = {
-  low: 3000,    // Optimized for mid-range mobile (≤3k particles)
-  medium: 6000, // Balanced for tablets and modern mobile
-  high: 10000,  // Desktop high-fidelity baseline
+  low: PARTICLE_COUNT_LOW,    // Optimized for mid-range mobile (≤3k particles)
+  medium: PARTICLE_COUNT_MEDIUM, // Balanced for tablets and modern mobile
+  high: PARTICLE_COUNT_HIGH, // Desktop high-fidelity baseline
 }
 
 /**

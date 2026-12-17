@@ -3,6 +3,13 @@ import { createStellarRpcServer, getActiveStellarConfig } from '@/config/stellar
 import type { StellarNetworkConfig } from '@/config/stellar'
 import { createScopedLogger } from '@/services/logging'
 import { STELLAR_TX_TIMEOUT_SECONDS } from '@/constants/stellar'
+import {
+  GAS_FEE_CRITICAL_STROOPS,
+  GAS_FEE_HIGH_STROOPS,
+  GAS_FEE_WATCH_STROOPS,
+  STELLAR_STROOPS_PER_XLM,
+  STELLAR_XLM_DECIMALS,
+} from '@/constants/stellar'
 
 const log = createScopedLogger('GasEstimation')
 
@@ -78,17 +85,17 @@ const FEE_THRESHOLDS = {
   /** Above this = congested */
   congested: 2000,
   /** Watch level: user should be aware */
-  watch: 1000,
+  watch: GAS_FEE_WATCH_STROOPS,
   /** High level: user should be warned */
-  high: 5000,
+  high: GAS_FEE_HIGH_STROOPS,
   /** Critical level: strongly recommend waiting */
-  critical: 10000,
+  critical: GAS_FEE_CRITICAL_STROOPS,
 } as const
 
 // ─── Core estimation functions ────────────────────────────────────────────────
 
 function stroopsToXlm(stroops: number): string {
-  return (stroops / 10_000_000).toFixed(7)
+  return (stroops / STELLAR_STROOPS_PER_XLM).toFixed(STELLAR_XLM_DECIMALS)
 }
 
 function classifyNetwork(baseFeeStroops: number): GasEstimateResult['networkCondition'] {

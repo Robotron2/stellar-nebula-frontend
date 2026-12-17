@@ -37,3 +37,30 @@ export const STELLAR_STROOPS_PER_XLM = 10_000_000
 
 /** Default transaction timeout in seconds */
 export const STELLAR_TX_TIMEOUT_SECONDS = 30
+
+/** Decimal places XLM amounts are displayed with (1 stroop = 1e-7 XLM) */
+export const STELLAR_XLM_DECIMALS = 7
+
+/** Standard base fee per operation, in stroops (0.00001 XLM) */
+export const STELLAR_BASE_FEE_STROOPS = 100
+
+/** Standard base fee per operation, in XLM */
+export const STELLAR_BASE_FEE_XLM = 0.00001
+
+/** Smallest tradable amount on the Stellar DEX (1 stroop, in XLM) */
+export const STELLAR_MIN_TRADE_AMOUNT = 0.0000001
+
+/** p95 network fee (stroops) at which gas is classed as "watch" / "busy" */
+export const GAS_FEE_WATCH_STROOPS = 1_000
+
+/** p95 network fee (stroops) at which gas is classed as "high" / "congested" */
+export const GAS_FEE_HIGH_STROOPS = 5_000
+
+/** p95 network fee (stroops) at which users are strongly advised to wait */
+export const GAS_FEE_CRITICAL_STROOPS = 10_000
+
+/** Fee change ratio (vs. previous snapshot) at or above which the trend is "up" */
+export const GAS_TREND_UP_RATIO = 1.1
+
+/** Fee change ratio (vs. previous snapshot) at or below which the trend is "down" */
+export const GAS_TREND_DOWN_RATIO = 0.9

@@ -8,6 +8,7 @@ import {
   disposeHierarchy,
   type DisposableResource,
 } from '@/utils/three-cleanup'
+import { CAMERA_FAR, CAMERA_NEAR } from '@/constants/rendering'
 
 export interface NebulaSceneState {
   scene: THREE.Scene
@@ -40,7 +41,7 @@ export function useNebulaScene(options: UseNebulaSceneOptions = {}) {
 
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
   if (!cameraRef.current) {
-    cameraRef.current = new THREE.PerspectiveCamera(cameraFov, 1, 0.1, 1000)
+    cameraRef.current = new THREE.PerspectiveCamera(cameraFov, 1, CAMERA_NEAR, CAMERA_FAR)
     cameraRef.current.position.set(0, 0, 30)
   }
 

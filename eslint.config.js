@@ -55,6 +55,9 @@ export default defineConfig([
           depth: 3,
         },
       ],
+      // Stale closures: every reactive value used in a hook must be in its dependency array.
+      // Fix the dependency (useCallback / useRef) rather than disabling; see CONTRIBUTING.md.
+      'react-hooks/exhaustive-deps': 'error',
       // Explicit `any` defeats type checking. Use `unknown` and narrow instead.
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
@@ -89,6 +92,25 @@ export default defineConfig([
     ],
     rules: {
       'no-console': 'off',
+      'no-magic-numbers': 'off',
+    },
+  },
+  {
+    // Named constants over magic numbers (fees, timeouts, intervals, limits) in the layers that
+    // hold network/timing logic. Rendering/procedural math is exempt: its numbers are the algorithm.
+    // See src/constants and CONTRIBUTING.md.
+    files: ['src/hooks/**/*.{ts,tsx}', 'src/services/**/*.ts', 'src/store/**/*.ts'],
+    ignores: ['**/__tests__/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-magic-numbers': [
+        'warn',
+        {
+          ignore: [-1, 0, 1, 2, 3, 10, 100],
+          ignoreArrayIndexes: true,
+          ignoreDefaultValues: true,
+          enforceConst: true,
+        },
+      ],
     },
   },
   ...storybook.configs['flat/recommended'],

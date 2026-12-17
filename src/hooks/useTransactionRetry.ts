@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { isRetryableStellarError } from '@/utils/stellar/retry'
+import { TX_RETRY_MAX_DELAY_MS } from '@/constants/timing'
 
 export interface TransactionRetryFrame<TPayload> {
   transactionId: string
@@ -142,7 +143,7 @@ export function useTransactionRetry<TPayload = unknown>({
         if (!canContinue) return false
 
         // Exponential backoff, e.g. 750ms -> 1.5s -> 3s, capped at 30s.
-        const delay = Math.min(30_000, baseDelayMs * 2 ** attemptIndex)
+        const delay = Math.min(TX_RETRY_MAX_DELAY_MS, baseDelayMs * 2 ** attemptIndex)
         await new Promise((resolve) => setTimeout(resolve, delay))
       }
 

@@ -47,3 +47,7 @@ export const TARGET_FPS = 60
 
 /** Average FPS below which the scene is considered too slow for full effects */
 export const PERFORMANCE_LOW_FPS_THRESHOLD = 30
+
+/** HTTP status codes the app branches on */
+export const HTTP_FORBIDDEN = 403
+export const HTTP_NOT_FOUND = 404

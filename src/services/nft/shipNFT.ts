@@ -1,6 +1,7 @@
 import type { StellarNetworkConfig } from '@config/stellar'
 import { sanitizeContractString, sanitizeURL } from '@/utils/xss-protection'
 import { HORIZON_FETCH_CREDENTIALS } from '@/config/horizon'
+import { HTTP_NOT_FOUND } from '@/constants/app'
 
 export interface ShipNFTAttribute {
   trait_type: string
@@ -250,7 +251,7 @@ export async function fetchShipNFT(
   })
 
   if (!response.ok) {
-    if (response.status === 404) {
+    if (response.status === HTTP_NOT_FOUND) {
       writeCache(accountId, null)
       return null
     }

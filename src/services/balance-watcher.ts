@@ -7,6 +7,7 @@ import {
   type FormattedBalance,
 } from '@utils/horizon-utils'
 import { createScopedLogger } from './logging'
+import { HTTP_NOT_FOUND } from '@/constants/app'
 
 const log = createScopedLogger('BalanceWatcher')
 
@@ -105,7 +106,7 @@ export function createBalanceWatcher(options: BalanceWatcherOptions): BalanceWat
       options.onChange?.(snapshot, previous)
       return snapshot
     } catch (err) {
-      if (getHorizonErrorStatus(err) === 404) {
+      if (getHorizonErrorStatus(err) === HTTP_NOT_FOUND) {
         snapshot = { balances: [], unfunded: true, fetchedAt: Date.now() }
         options.onChange?.(snapshot, previous)
         return snapshot

@@ -11,6 +11,7 @@ import {
   type CachedResponse,
 } from '../utils/apiCache'
 import { getErrorMessage } from '@utils/error-messages'
+import { HTTP_FORBIDDEN } from '@/constants/app'
 
 const log = createScopedLogger('API')
 
@@ -84,7 +85,7 @@ function buildUrl(path: string): string {
 
 function shouldRefreshCsrf(response: Response): boolean {
   const bodyText = response.headers.get('x-csrf-token') ?? ''
-  return response.status === 403 || /csrf|xsrf/i.test(bodyText)
+  return response.status === HTTP_FORBIDDEN || /csrf|xsrf/i.test(bodyText)
 }
 
 async function executeFetch(
@@ -104,7 +105,7 @@ async function executeFetch(
 
     try {
       const response = await fetch(url, { ...config, signal })
-      if (response.status === 403 && shouldRefreshCsrf(response)) {
+      if (response.status === HTTP_FORBIDDEN && shouldRefreshCsrf(response)) {
         const token = generateCsrfToken()
         const refreshedHeaders = applyCsrfHeaders({ ...config.headers, 'X-CSRF-Token': token })
         const refreshedConfig = { ...config, headers: refreshedHeaders }

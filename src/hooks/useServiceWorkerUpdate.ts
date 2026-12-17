@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { showToast, dismissToast } from '@/utils/toast'
 import { trackEvent } from '@/services/analytics'
+import { SW_UPDATE_AUTO_APPLY_IDLE_MS } from '@/constants/timing'
 
 /**
  * How long the user can be idle (no mouse/keyboard activity) after an update
  * notification appears before it is applied automatically (issue #325).
  */
-const AUTO_APPLY_IDLE_MS = 5 * 60 * 1000
+const AUTO_APPLY_IDLE_MS = SW_UPDATE_AUTO_APPLY_IDLE_MS
 
 /**
  * Registers the service worker (issue #325) and, when a new one is waiting,

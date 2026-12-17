@@ -3,6 +3,7 @@ import { createHorizonServer, getActiveStellarConfig } from '@/config/stellar'
 import type { StellarNetworkConfig } from '@/config/stellar'
 import { STELLAR_TX_TIMEOUT_SECONDS } from '@/constants/stellar'
 import { retryAsync, isRetryableStellarError } from '@/utils/stellar/retry'
+import { HTTP_NOT_FOUND } from '@/constants/app'
 
 export interface TrustlineAsset {
   code: string
@@ -129,7 +130,7 @@ export async function buildTrustlineTransaction(
     account = await horizon.loadAccount(sourcePublicKey)
   } catch (err) {
     const status = (err as { response?: { status?: number } })?.response?.status
-    if (status === 404) {
+    if (status === HTTP_NOT_FOUND) {
       const friendbotHint =
         activeConfig.network === 'testnet'
           ? ` Fund it on testnet: https://friendbot.stellar.org/?addr=${sourcePublicKey}`

@@ -1,4 +1,10 @@
 /* eslint-disable */
+import {
+  WS_CONNECTION_TIMEOUT_MS,
+  WS_HEARTBEAT_INTERVAL_MS,
+  WS_RECONNECT_INITIAL_DELAY_MS,
+  WS_RECONNECT_MAX_DELAY_MS,
+} from '@/constants/timing'
 export type WSStatus = 'connecting' | 'open' | 'closed' | 'error' | 'reconnecting'
 
 export type Handler = (payload: unknown) => void
@@ -75,12 +81,12 @@ export class WebSocketManager {
 
   constructor(url: string, opts: WebSocketManagerOptions = {}) {
     this.url = url
-    this.reconnectInitialDelay = opts.reconnectInitialDelay ?? 1000
-    this.reconnectMaxDelay = opts.reconnectMaxDelay ?? 30000
+    this.reconnectInitialDelay = opts.reconnectInitialDelay ?? WS_RECONNECT_INITIAL_DELAY_MS
+    this.reconnectMaxDelay = opts.reconnectMaxDelay ?? WS_RECONNECT_MAX_DELAY_MS
     this.reconnectMultiplier = opts.reconnectMultiplier ?? 1.8
     this.maxReconnectAttempts = opts.maxReconnectAttempts ?? Infinity
-    this.heartbeatIntervalMs = opts.heartbeatIntervalMs ?? 30000
-    this.connectionTimeoutMs = opts.connectionTimeoutMs ?? 10000
+    this.heartbeatIntervalMs = opts.heartbeatIntervalMs ?? WS_HEARTBEAT_INTERVAL_MS
+    this.connectionTimeoutMs = opts.connectionTimeoutMs ?? WS_CONNECTION_TIMEOUT_MS
     this.enableJitter = opts.enableJitter ?? true
     this.autoReconnect = opts.autoReconnect ?? true
     this.maxQueueSize = opts.maxQueueSize ?? 100

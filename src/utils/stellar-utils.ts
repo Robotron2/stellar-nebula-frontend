@@ -1,9 +1,10 @@
 /**
  * Stellar utility functions for fee calculation, formatting, and conversion.
  */
+import { STELLAR_BASE_FEE_STROOPS, STELLAR_STROOPS_PER_XLM } from '@/constants/stellar'
 
-export const STROOPS_PER_XLM = 10_000_000
-export const NORMAL_BASE_FEE_STROOPS = 100 // 0.00001 XLM standard base fee
+export const STROOPS_PER_XLM = STELLAR_STROOPS_PER_XLM
+export const NORMAL_BASE_FEE_STROOPS = STELLAR_BASE_FEE_STROOPS
 export const DEFAULT_XLM_PRICE_USD = 0.12 // Fallback XLM/USD exchange rate
 
 export interface CalculatedFee {

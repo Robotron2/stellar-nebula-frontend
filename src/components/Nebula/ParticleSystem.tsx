@@ -4,6 +4,7 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, Color } from 'three'
 import type { Points, ShaderMaterial } from 'three'
 import { particleVertexShader, particleFragmentShader, particlePerfFragmentShader } from './shaders'
 import { useThreeJsLod } from '@/utils/threejs/lod'
+import { MAX_PARTICLE_COUNT, MIN_PARTICLE_COUNT } from '@/constants/rendering'
 
 // ─── Device detection ────────────────────────────────────────────────────────
 
@@ -30,8 +31,6 @@ function useDeviceHints() {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const MAX_PARTICLE_COUNT = 50000
-const MIN_PARTICLE_COUNT = 10000
 const CORE_RADIUS = 12
 
 const NEBULA_PALETTE = [
