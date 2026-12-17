@@ -101,3 +101,11 @@ Include:
 - Timestamp and transaction hash, if available
 - Whether the failure is reproducible
 - Relevant monitoring event or sanitized console output
+
+### Ledger Stellar app version not supported
+
+- The Ledger **Stellar** app must be **v3 or later** (v4+ recommended).
+- Open **Ledger Live** ? **My Ledger** ? update the **Stellar** app.
+- Unlock the device, open the updated Stellar app, then reconnect in the browser.
+- If the error persists, quit any other app on the device and retry; only one
+  browser tab may hold the USB session at a time.

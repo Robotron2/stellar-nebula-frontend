@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Albedo">
+  <circle cx="32" cy="32" r="30" fill="#0B1C3E"/>
+  <path d="M32 10c-8 8-14 16-14 24a14 14 0 0 0 28 0c0-8-6-16-14-24z" fill="#8FD6FF"/>
+  <circle cx="32" cy="34" r="6" fill="#0B1C3E"/>
+</svg>

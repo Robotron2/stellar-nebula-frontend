@@ -164,3 +164,21 @@ const message = formatLedgerError(error)
 - **Keep Firmware Updated**: Regularly update your Ledger device firmware and Stellar application via Ledger Live to ensure full compatibility with modern Soroban specifications.
 - **Session Auto-Disconnect**: Stellar Nebula automatically enforces a session timeout after inactivity to ensure your connected hardware session remains secure when unattended.
 - **Device Confirmation Required**: All transactions require explicit approval on the physical device. Never sign without reviewing the transaction details.
+
+---
+
+## 7. Ledger Stellar App v3 vs v4
+
+| Aspect | v3 | v4+ |
+| :--- | :--- | :--- |
+| Transaction signing | Classic `signTransaction` APDU | Same APDU with additional blind-signing protection metadata |
+| Blind signing | Settings toggle | Settings toggle + clearer hash display |
+| Detection | No `getAppInfo` on older builds | `getAppInfo` may return a `version` string |
+
+The app adapter detects the running Stellar app version when available and rejects
+anything older than v3 with an upgrade message. On v4+ devices the same
+`signTransaction` flow is used; v3 remains supported without code changes.
+
+**If you see "app version is not supported":** open Ledger Live ? My Ledger ?
+update the **Stellar** app to the latest release (v3 minimum, v4+ recommended),
+reopen the Stellar app on the device, then reconnect.
