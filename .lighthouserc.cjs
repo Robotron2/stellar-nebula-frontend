@@ -80,6 +80,11 @@ module.exports = {
           'error',
           { maxNumericValue: 1000000, aggregationMethod: 'optimistic' },
         ],
+        /** CSS payload: < 120 KB uncompressed (< 18 KB gzipped) */
+        'resource-summary:stylesheet:size': [
+          'error',
+          { maxNumericValue: 120000, aggregationMethod: 'optimistic' },
+        ],
         'resource-summary:image:size': [
           'warn',
           { maxNumericValue: 700000, aggregationMethod: 'optimistic' },
