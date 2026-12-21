@@ -37,3 +37,14 @@ export type {
   QueuedTransaction,
 } from './transaction'
 export { fetchAccountBalances, fetchUserAssetBalance } from './asset-balance'
+
+/**
+ * Dynamic loaders for code-splitting Stellar SDK and service modules so they
+ * are only fetched when wallet or transaction features are actually invoked.
+ */
+export const loadStellarSdk = () => import('@stellar/stellar-sdk')
+export const loadGasMonitorService = () => import('./gasMonitor')
+export const loadGasEstimationService = () => import('./gasEstimation')
+export const loadFeeService = () => import('./fee-service')
+export const loadStellarTransactionService = () => import('./transaction')
+export const loadAssetBalanceService = () => import('./asset-balance')

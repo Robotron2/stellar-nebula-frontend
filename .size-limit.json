@@ -2,7 +2,7 @@
   {
     "name": "Main bundle (gzip)",
     "path": "dist/assets/index-*.js",
-    "limit": "500 kB",
+    "limit": "300 kB",
     "gzip": true
   },
   {
