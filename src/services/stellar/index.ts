@@ -37,6 +37,13 @@ export type {
   QueuedTransaction,
 } from './transaction'
 export { fetchAccountBalances, fetchUserAssetBalance } from './asset-balance'
+export {
+  HorizonCacheClient,
+  horizonClient,
+  BALANCE_CACHE_TTL_MS,
+  TX_HISTORY_CACHE_TTL_MS,
+} from './horizon-client'
+export type { HorizonFetchOptions, HorizonCacheMetrics } from './horizon-client'
 
 /**
  * Dynamic loaders for code-splitting Stellar SDK and service modules so they
